@@ -1,0 +1,27 @@
+schema: spec-driven
+skillsScope: project
+
+# Project context: constraints every artifact and workflow must respect.
+context: |
+  Target AWS region is ap-south-1 (Mumbai). The dev VPC (10.20.0.0/16) is already deployed; changes must not recreate or modify existing VPC resources.
+  Private subnets have no NAT Gateway and no internet route. Designs must not assume outbound internet access; any AWS service dependency needs a VPC endpoint, and container images must come from ECR in ap-south-1.
+  Never run terraform apply or terraform destroy. Only terraform fmt, validate and plan may be run; applying is a manual step for the user.
+  Cost matters: designs must state the monthly cost of new billable resources and prefer the cheaper option when it meets the requirement.
+  Never expose or commit AWS credentials, state files or plan files.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance
+operations:
+  apply:
+    guidance:
+      - Finish by running terraform fmt -recursive and terraform validate, then a read-only terraform plan; report its add/change/destroy counts and flag any change or destroy of existing resources.
+      - List anything that needs manual approval (IAM permissions, costs, apply) instead of doing it.
